@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custom Profit Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #profit {
+      font-size: 2em;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .input-section, .setup-section {
+      margin-bottom: 20px;
+    }
+
+    input[type="number"], select {
+      padding: 10px;
+      width: 200px;
+      margin: 5px;
+      font-size: 1em;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: red;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: darkred;
+    }
+
+    .log {
+      margin-top: 30px;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .log-entry {
+      background-color: #fff;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .discount-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .discount-container input, .discount-container select {
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Profit Tracker</h1>
+  <div id="profit" style="color: red;">Profit: $0.00</div>
+
+  <!-- Profit Start Section -->
+  <div class="setup-section" id="setupSection">
+    <input type="number" id="startAmount" placeholder="Starting amount" />
+    <select id="startSign">
+      <option value="-">Negative</option>
+      <option value="+">Positive</option>
+    </select>
+  </div>
+
+  <!-- Inputs -->
+  <div class="input-section">
+    <input type="number" id="amount" placeholder="Amount before discount" step="0.01" />
+
+    <div class="discount-container">
+      <input type="number" id="discount" placeholder="Discount" step="0.01" />
+      <select id="discountType">
+        <option value="money">$</option>
+        <option value="percent">%</option>
+      </select>
+    </div>
+
+    <input type="number" id="gameCount" placeholder="How many games?" min="0" />
+    <input type="number" id="raffleCount" placeholder="How many raffles?" min="0" />
+  </div>
+
+  <button onclick="logCustom()">Log Transaction</button>
+
+  <div class="log" id="logContainer">
+    <!-- Log entries appear here -->
+  </div>
+
+  <script>
+    let profit = 0;
+    let setupComplete = false;
+
+    function logCustom() {
+      const amount = parseFloat(document.getElementById('amount').value) || 0;
+      let discountValue = parseFloat(document.getElementById('discount').value) || 0;
+      const discountType = document.getElementById('discountType').value;
+      const gameCount = parseInt(document.getElementById('gameCount').value) || 0;
+      const raffleCount = parseInt(document.getElementById('raffleCount').value) || 0;
+
+      // Set initial profit on first transaction
+      if (!setupComplete) {
+        const startAmount = parseFloat(document.getElementById('startAmount').value) || 0;
+        const sign = document.getElementById('startSign').value;
+        profit = sign === '-' ? -startAmount : startAmount;
+        setupComplete = true;
+        document.getElementById('setupSection').style.display = 'none';
+      }
+
+      // Calculate discount based on type
+      if (discountType === 'percent') {
+        discountValue = (discountValue / 100) * amount;
+      }
+
+      const net = amount - discountValue;
+      profit += net;
+
+      updateProfitDisplay();
+
+      const now = new Date();
+      const time = now.toLocaleTimeString();
+
+      const logContainer = document.getElementById('logContainer');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `
+        <strong>${time}</strong><br>
+        🎮 Games: ${gameCount}, 🎟️ Raffles: ${raffleCount}<br>
+        💵 Amount before discount: $${amount.toFixed(2)} | Discount: $${discountValue.toFixed(2)} (${discountType === 'percent' ? '%' : '$'})<br>
+        ➕ Net Added: $${net.toFixed(2)}
+      `;
+      logContainer.prepend(entry);
+
+      // Clear inputs
+      document.getElementById('amount').value = '';
+      document.getElementById('discount').value = '';
+      document.getElementById('gameCount').value = '';
+      document.getElementById('raffleCount').value = '';
+    }
+
+    function updateProfitDisplay() {
+      const profitDisplay = document.getElementById('profit');
+      profitDisplay.textContent = `Profit: $${profit.toFixed(2)}`;
+      profitDisplay.style.color = profit < 0 ? 'red' : 'green';
+    }
+  </script>
+
+</body>
+</html>
